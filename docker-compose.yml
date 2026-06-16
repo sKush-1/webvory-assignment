@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:18
+    security_opt:
+      - seccomp:unconfined
+    shm_size: 1.5g
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    ports:
+      - "5432:5432"
+
+    command: >
+      postgres
+      -c io_method=io_uring
+      -c shared_buffers=1GB
+      -c work_mem=64MB
+
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+volumes:
+  pgdata:

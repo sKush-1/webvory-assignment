@@ -13,7 +13,7 @@ from app.models import Customer, Order, Refund
 redis_client = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"))
 
 MOCK_API_BASE_URL = os.getenv("MOCK_API_URL", "http://mock-api:8000/api")
-BATCH_SIZE = 10000  # Optimal chunk size for batch inserts
+BATCH_SIZE = 10000  
 
 
 @celery_app.task(bind=True, max_retries=3)
@@ -158,20 +158,17 @@ def refresh_materialized_views():
     return "All materialized views refreshed successfully"
 
 
-def trigger_ingestion_workflow() -> dict:
-    """
-    Queries total counts from the Mock API, registers tasks in Celery,
-    and runs the Customer -> Order -> Refund -> Refresh sequential workflow.
-    """
+async def trigger_ingestion_workflow() -> dict:
+  
     status = redis_client.get("ingest_progress:status")
     if status and status.decode("utf-8") == "running":
         return {"status": "running", "message": "Ingestion is already in progress"}
 
     totals = {}
     try:
-        with httpx.Client() as client:
+        async with httpx.AsyncClient() as client:
             for record_type in ["customers", "orders", "refunds"]:
-                res = client.get(f"{MOCK_API_BASE_URL}/{record_type}?limit=1&offset=0", timeout=10.0)
+                res = await client.get(f"{MOCK_API_BASE_URL}/{record_type}?limit=1&offset=0", timeout=10.0)
                 res.raise_for_status()
                 totals[record_type] = res.json().get("total", 0)
     except Exception as e:

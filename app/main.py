@@ -126,7 +126,7 @@ async def trigger_ingestion():
     """
     Triggers the Celery ingestion chain.
     """
-    result = trigger_ingestion_workflow()
+    result = await trigger_ingestion_workflow()
     return result
 
 

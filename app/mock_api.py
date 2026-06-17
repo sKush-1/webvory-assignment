@@ -38,9 +38,7 @@ async def get_customers(
     limit: int = Query(default=5000, ge=1, le=10000),
     offset: int = Query(default=0, ge=0)
 ):
-    """
-    Exposes paginated mock customers.
-    """
+   
     data = CUSTOMERS[offset : offset + limit]
     return {
         "data": data,
@@ -55,9 +53,7 @@ async def get_orders(
     limit: int = Query(default=5000, ge=1, le=10000),
     offset: int = Query(default=0, ge=0)
 ):
-    """
-    Exposes paginated mock orders.
-    """
+    
     data = ORDERS[offset : offset + limit]
     return {
         "data": data,
@@ -72,9 +68,7 @@ async def get_refunds(
     limit: int = Query(default=5000, ge=1, le=10000),
     offset: int = Query(default=0, ge=0)
 ):
-    """
-    Exposes paginated mock refunds.
-    """
+    
     data = REFUNDS[offset : offset + limit]
     return {
         "data": data,
